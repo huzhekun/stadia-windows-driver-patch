@@ -11,6 +11,10 @@ Bluetooth devices keep using Microsoft's driver. The patch is built locally
 from **your own** Windows DLL. This repository contains no Microsoft
 binaries.
 
+This branch also contains an experimental standalone UMDF transport built from
+source. See the [StadiaHogpUmdf driver](drivers/StadiaHogpUmdf/README.md) for
+its pairing trace, package build, and verification status.
+
 > **Use at your own risk.** This loads a modified, test-signed Microsoft
 > driver binary. It needs Windows test mode (or a boot with driver signature
 > enforcement disabled), and anti-cheat software may refuse to run in test
@@ -233,6 +237,7 @@ Replace `oemNN.inf` with the published name whose original name is
 
 ```text
 drivers/StadiaHogpPatchedClone/   INF template and package notes
+drivers/StadiaHogpUmdf/           Standalone UMDF source, INF and package builder
 scripts/                          certificate, build, install and trace scripts
 docs/                             per-build disassembly analysis and test records
 ```

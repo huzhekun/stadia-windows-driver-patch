@@ -1,0 +1,55 @@
+[Version]
+Signature="$WINDOWS NT$"
+Class=HIDClass
+ClassGuid={745a17a0-74d3-11d0-b6fe-00a0c90f57da}
+Provider=%ProviderName%
+CatalogFile=StadiaHogpUmdf.cat
+DriverVer=12/08/2026,0.1.0.0
+PnpLockdown=1
+
+[Manufacturer]
+%ProviderName%=Stadia,NTamd64.10.0...26100
+
+[Stadia.NTamd64.10.0...26100]
+%DeviceName%=StadiaHogp_Install,BTHLEDevice\{00001812-0000-1000-8000-00805f9b34fb}_Dev_VID&0218d1_PID&9400
+
+[DestinationDirs]
+StadiaDriverCopy=13
+
+[SourceDisksNames]
+1=%DiskName%,,,
+
+[SourceDisksFiles]
+StadiaHogpUmdf.dll=1
+
+[StadiaHogp_Install.NT]
+CopyFiles=StadiaDriverCopy
+
+[StadiaDriverCopy]
+StadiaHogpUmdf.dll
+
+[StadiaHogp_Install.NT.HW]
+Include=hidbthle.inf
+Needs=HidBthLE.NT.HW
+
+[StadiaHogp_Install.NT.Services]
+Include=hidbthle.inf
+Needs=HidBthLE.NT.Services
+
+[StadiaHogp_Install.NT.Wdf]
+UmdfService=StadiaHogpUmdf,StadiaHogp_Service
+UmdfServiceOrder=StadiaHogpUmdf
+UmdfKernelModeClientPolicy=AllowKernelModeClients
+UmdfFileObjectPolicy=AllowNullAndUnknownFileObjects
+UmdfFsContextUsePolicy=CanUseFsContext2
+UmdfHostPriority=PriorityHigh
+UmdfMethodNeitherAction=Copy
+
+[StadiaHogp_Service]
+UmdfLibraryVersion=2.15.0
+ServiceBinary="%13%\StadiaHogpUmdf.dll"
+
+[Strings]
+ProviderName="Stadia Controller Debug"
+DeviceName="Stadia Controller HID over GATT"
+DiskName="Stadia HID over GATT Installation Disk"
