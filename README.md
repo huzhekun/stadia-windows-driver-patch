@@ -46,6 +46,17 @@ the controller supports.
 As of 2026-12-08, no released or Insider Windows build has relaxed this
 check. See [docs/](docs/) for the symbol-backed analysis of each build.
 
+> **Driver-free registry experiment (separate branch):** findings from
+> trying a registry-only approach are kept on the
+> [`docs/gatt-cache-registry-findings`](https://github.com/huzhekun/stadia-windows-driver-patch/tree/docs/gatt-cache-registry-findings)
+> branch. The approach was adapted from the
+> [Nefarius.Utilities.Bluetooth](https://github.com/nefarius/Nefarius.Utilities.Bluetooth)
+> SDP patcher and edits Windows' cached GATT database instead of the
+> driver. It gave rumble on the unmodified inbox driver, but Windows undid
+> the edit when the controller reconnected. Read
+> [GattCache-registry-experiment.md](https://github.com/huzhekun/stadia-windows-driver-patch/blob/docs/gatt-cache-registry-findings/docs/GattCache-registry-experiment.md)
+> on that branch.
+
 ## Architecture
 
 ```text
