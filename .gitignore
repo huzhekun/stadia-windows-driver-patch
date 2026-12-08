@@ -1,0 +1,34 @@
+# Locally built driver packages, analysis output and diagnostics
+artifacts/
+packages/
+release/
+*.log
+*.etl
+
+# Never commit Microsoft-derived binaries, catalogs, symbols or certificates
+*.dll
+*.sys
+*.cat
+*.pdb
+*.exe
+*.zip
+*.cer
+*.pfx
+
+# Visual Studio and WDK outputs
+.vs/
+bin/
+obj/
+x64/
+*.user
+*.suo
+*.obj
+*.lib
+*.exp
+*.ilk
+
+# Editor and OS noise
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,70 @@
+;
+; StadiaHogpPatchedClone.inf
+;
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=HIDClass
+ClassGuid={745a17a0-74d3-11d0-b6fe-00a0c90f57da}
+Provider=%ManufacturerName%
+CatalogFile=StadiaHogpPatchedClone.cat
+DriverVer=06/14/2026,0.0.0.0
+PnpLockdown=1
+
+[Manufacturer]
+%ManufacturerName%=Standard,NTamd64.10.0...17134
+
+[Standard.NTamd64.10.0...17134]
+%DeviceName%=StadiaHogpPatchedClone_Install, BTHLEDevice\{00001812-0000-1000-8000-00805f9b34fb}_Dev_VID&0218d1_PID&9400
+
+[DestinationDirs]
+UMDriverCopy=13
+
+[SourceDisksNames]
+1=%DiskName%,,,
+
+[SourceDisksFiles]
+Stadia.HidOverGatt.dll=1
+
+[StadiaHogpPatchedClone_Install.NT]
+CopyFiles=UMDriverCopy
+
+[StadiaHogpPatchedClone_Install.NT.hw]
+AddReg=StadiaHogpPatchedClone_AddReg
+
+[StadiaHogpPatchedClone_AddReg]
+HKR,,"LowerFilters",                 0x00010008, "WUDFRd"
+HKR,,"RetainWWIrpWhenDeviceAbsent",  0x00010001, 1
+HKR,,"HighDutyCycleScanWindow",      0x00010001, 0x12
+HKR,,"HighDutyCycleScanInterval",    0x00010001, 0x24
+HKR,,"LowDutyCycleScanWindow",       0x00010001, 0x12
+HKR,,"LowDutyCycleScanInterval",     0x00010001, 0x400
+HKR,,"LinkSupervisionTimeout",       0x00010001, 0xC8
+HKR,,"ConnectionLatency",            0x00010001, 0x00
+HKR,,"ConnectionIntervalMin",        0x00010001, 0x06
+HKR,,"ConnectionIntervalMax",        0x00010001, 0x0c
+
+[UMDriverCopy]
+Stadia.HidOverGatt.dll
+
+[StadiaHogpPatchedClone_Install.NT.Services]
+Include=hidbthle.inf
+Needs=HidBthLE.NT.Services
+
+[StadiaHogpPatchedClone_Install.NT.Wdf]
+UmdfService=StadiaHidOverGatt,StadiaHogpPatchedClone_Install
+UmdfServiceOrder=StadiaHidOverGatt
+UmdfKernelModeClientPolicy=AllowKernelModeClients
+UmdfFileObjectPolicy=AllowNullAndUnknownFileObjects
+UmdfFsContextUsePolicy=CanUseFsContext2
+UmdfHostPriority=PriorityHigh
+UmdfMethodNeitherAction=Copy
+
+[StadiaHogpPatchedClone_Install]
+UmdfLibraryVersion=2.15.0
+ServiceBinary="%13%\Stadia.HidOverGatt.dll"
+
+[Strings]
+ManufacturerName="Stadia Controller Debug"
+DeviceName="Stadia Controller Patched HID over GATT"
+DiskName="Stadia Patched HID over GATT Installation Disk"
