@@ -46,6 +46,27 @@ the controller supports.
 As of 2026-12-08, no released or Insider Windows build has relaxed this
 check. See [docs/](docs/) for the symbol-backed analysis of each build.
 
+### Registry Alternative (Experimental, Not Persistent)
+
+The
+[Nefarius.Utilities.Bluetooth](https://github.com/nefarius/Nefarius.Utilities.Bluetooth)
+SDP patcher edits a device's cached record in the registry instead of
+patching a driver. It only works for classic Bluetooth, so it cannot be
+used on the Stadia controller, which is Bluetooth LE only.
+
+The LE equivalent does exist. Windows caches each LE device's GATT database
+under `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Bluetooth\Gatt`, and
+only `SYSTEM` and the `bthserv` service can access that key. Changing the
+cached `CharacteristicProperties` of the Stadia output characteristic from
+`0x0a` to `0x0e` gave working rumble on Microsoft's **unmodified** inbox
+driver.
+
+However, when the controller reconnects, Windows reads its GATT database
+again, which undoes the edit. The patched clone is still the only
+persistent fix. See
+[docs/GattCache-registry-experiment.md](docs/GattCache-registry-experiment.md)
+for details.
+
 ## Architecture
 
 ```text
