@@ -310,7 +310,7 @@ EVT_WDF_DEVICE_D0_ENTRY EnterD0;
 NTSTATUS EnterD0(WDFDEVICE device, WDF_POWER_DEVICE_STATE) {
     auto& state = *GetDeviceContext(device)->state;
     const NTSTATUS status = ReadDeviceIdentity(device, state);
-    Trace("Read Stadia PnP identity", HRESULT_FROM_NT(status));
+    Trace("Read Stadia PnP identity", NT_SUCCESS(status) ? S_OK : HRESULT_FROM_NT(status));
     if (!NT_SUCCESS(status)) return status;
 
     ResetEvent(state.stop);
@@ -377,7 +377,8 @@ void HidIoControl(WDFQUEUE queue, WDFREQUEST request, size_t, size_t, ULONG code
         }
         case IOCTL_HID_GET_REPORT_DESCRIPTOR:
             status = CopyOutput(request, state.metadata.reportMap.bytes, state.metadata.reportMap.length);
-            Trace("Return Report Map to HIDClass", HRESULT_FROM_NT(status), state.metadata.reportMap.length);
+            Trace("Return Report Map to HIDClass", NT_SUCCESS(status) ? S_OK : HRESULT_FROM_NT(status),
+                  state.metadata.reportMap.length);
             break;
         case IOCTL_HID_GET_DEVICE_ATTRIBUTES:
             status = CopyOutput(request, &state.attributes, sizeof(state.attributes));

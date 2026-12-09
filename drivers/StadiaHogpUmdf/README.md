@@ -15,7 +15,9 @@ services and loads one UMDF DLL from the Driver Store. [Package INF](StadiaHogpU
 2. Activate `Microsoft.Bluetooth.Profiles.Gatt.Interface.GattClientDevice`,
    create the client for the controller's random address, discover the HID
    service and open the service matching the PnP handle. The driver accepts a
-   single matching HID service if the handle property is unavailable.
+   single matching HID service if the handle property is unavailable. Set
+   connection mode `2` on the device client and HID service to hold the BLE
+   link while the driver is in D0.
 3. Read HID Information (`0x2A4A`) and the controller's Report Map (`0x2A4B`).
    Return the Report Map bytes to HIDClass. Use the numbered report lengths
    from the map to validate the GATT payloads.
@@ -51,6 +53,7 @@ and `Microsoft.Bluetooth.Service.dll` `10.0.26100.9974`.
 | `HogpGattAdapter::ReadCharacteristicValue` | `0x1C380` | Reads a characteristic through slot 7 |
 | `HogpGattAdapter::SubscribeToReportNotifications` | `0x1DC08` | Registers a value callback through characteristic slot 11 and writes the CCCD through slot 10 |
 | `HogpGattAdapter::OnServiceStatusChanged` | `0x190FC` | Checks for connected status `1` and restores input subscriptions |
+| `HogpGattAdapter::UpdateConnectionMode` | `0x1F848` | Sets connection mode through device slot 7 and service slot 8. `DevicePrepareHardware` selects mode `2` through the helper at `0xB86C` |
 | `HogpIo::HidOverGattIoDeviceControl` | `0x275F4` | Passes write option `0` from the `HidD_SetOutputReport` case at `0x279C4` |
 | `HogpGattAdapter::WriteReportCharacteristicValueAsync` | `0x203BC` | Passes that write option through to characteristic slot 8 at `0x206A1` |
 
@@ -113,10 +116,22 @@ verified the locally signed catalog for both the DLL and INF. A report map
 parser probe covered numbered input, output and feature reports, cross-item
 bit counts, Push/Pop and malformed maps.
 
-An unbound x64 probe using the same GATT module activated the factory and
-created the remote-device client, both with `S_OK`. HID service discovery
-returned `S_OK` with an empty list while the controller's paired parent was
-present and its HID service node was absent. The probe returned
-`0x80070490` (`ERROR_NOT_FOUND`) before service open. Binding in `WUDFHost`,
-service open, Report Map reads, input delivery, motor writes and reconnect
-remain to be verified with a connected controller.
+The first live build opened the HID service and returned its Report Map to
+HIDClass. Its link then dropped after startup. The trace showed the service
+transitioning to disconnected and the rumble writes returning Win32 `1167`.
+Removing the pairing and pairing again selected the older patched clone package
+on this test machine. Its input and output results provided the comparison
+for the standalone driver.
+
+After adding the active connection mode, build `0.1.1.0` bound as `oem111.inf`
+with problem code `0`. `WUDFHost` loaded the standalone DLL from the Driver
+Store. HIDClass exposed VID `18D1`, PID `9400`, revision `0100`, an 11-byte
+input report, a 5-byte output report, and no feature report. A button press
+produced an 11-byte report with ID `0x03`. Both `HidD_SetOutputReport`
+calls for the rumble pulse and stop succeeded on the standalone binding.
+The trace recorded GATT communication status `0` for both writes with
+response. After a controller disconnect and reconnect with the pairing
+intact, Windows retained `oem111.inf`. The transport opened a new HID
+session, read the 182-byte Report Map again and enabled input notifications.
+Another button press produced an 11-byte report, and another pair of rumble
+writes completed with GATT communication status `0`.

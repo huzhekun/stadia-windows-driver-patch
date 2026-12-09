@@ -37,6 +37,7 @@ constexpr GUID DeviceFactoryId = {0xcbaa1a5f, 0xdcef, 0x508b, {0xac, 0xc6, 0x15,
 constexpr GUID DeviceInterfaceId = {0x6bbede1f, 0x797f, 0x5c17, {0x8a, 0xc7, 0x3f, 0x34, 0x20, 0x37, 0xcb, 0x59}};
 constexpr UINT32 RandomAddress = 1;
 constexpr UINT64 HidServiceOptions = 0x0000000100000001ULL;
+constexpr UINT32 MaintainConnection = 2;
 constexpr UINT32 Cached = 0;
 constexpr UINT32 Uncached = 1;
 constexpr UINT32 DefaultSecurity = 0;
@@ -69,8 +70,8 @@ static_assert(sizeof(RemoteAddress) == 16 && sizeof(ServiceInfo) == 28);
 static_assert(sizeof(CharacteristicInfo) == 32 && sizeof(DescriptorInfo) == 24);
 
 enum Slot : size_t {
-    CreateDeviceAsync = 6, FindServicesAsync = 11, OpenService = 14,
-    GetServiceStatus = 6, GetDiscovery = 11, GetCharacteristic = 12,
+    CreateDeviceAsync = 6, SetDeviceConnectionMode = 7, FindServicesAsync = 11, OpenService = 14,
+    GetServiceStatus = 6, SetServiceConnectionMode = 8, GetDiscovery = 11, GetCharacteristic = 12,
     AddServiceStatusChanged = 13, RemoveServiceStatusChanged = 14,
     FindCharacteristicsAsync = 8, FindDescriptorsAsync = 11,
     ReadCharacteristicAsync = 7, WriteCharacteristicAsync = 8,
@@ -528,6 +529,14 @@ HRESULT GattSession::SetNotifications() noexcept {
 HRESULT GattSession::Start(UINT64 address, USHORT serviceHandle, const GattEvents& events,
                           HidMetadata& metadata, ReportLengths& lengths) noexcept {
     HRESULT hr = Connect(address, serviceHandle);
+    if (FAILED(hr)) return hr;
+    // Match the inbox driver's active HID mode. Otherwise bthserv can release
+    // the link after completing discovery and the initial CCCD writes.
+    hr = Call<SetDeviceConnectionMode>(device.Get(), MaintainConnection);
+    Trace("Set GATT device connection mode", hr, MaintainConnection);
+    if (FAILED(hr)) return hr;
+    hr = Call<SetServiceConnectionMode>(service.Get(), MaintainConnection);
+    Trace("Set HID service connection mode", hr, MaintainConnection);
     if (FAILED(hr)) return hr;
     hr = DiscoverReports(events, metadata, lengths);
     if (FAILED(hr)) return hr;
