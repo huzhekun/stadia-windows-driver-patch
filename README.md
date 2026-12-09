@@ -13,12 +13,13 @@ binaries.
 
 This branch also contains an experimental standalone UMDF transport built from
 source. See the [StadiaHogpUmdf driver](drivers/StadiaHogpUmdf/README.md) for
-its pairing trace, package build, and verification status.
+its locally signed installation and verification record, the
+[pairing and HID startup flow](docs/stadia-hogp-pairing-flow.md), and the
+[private GATT ABI and public API probe](docs/stadia-hogp-private-gatt-abi.md).
 
-> **Use at your own risk.** This loads a modified, test-signed Microsoft
-> driver binary. It needs Windows test mode (or a boot with driver signature
-> enforcement disabled), and anti-cheat software may refuse to run in test
-> mode.
+> **Patched-clone workflow.** The instructions below build a modified Microsoft
+> driver binary and describe testing it in Windows test mode. Anti-cheat
+> software may refuse to run in test mode.
 
 ## Why The Patch Is Needed
 
